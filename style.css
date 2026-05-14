@@ -1,0 +1,244 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #87ceeb; /* Sky blue */
+  color: #fff;
+  font-family: "Press Start 2P", cursive;
+  overflow: hidden;
+  user-select: none;
+}
+
+#game-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+}
+
+/* Minecraft UI Styles */
+.mc-panel {
+  background-color: #c6c6c6;
+  border: 4px solid;
+  border-top-color: #ffffff;
+  border-left-color: #ffffff;
+  border-right-color: #555555;
+  border-bottom-color: #555555;
+  color: #333;
+  padding: 8px 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+.mc-modal {
+  background-color: rgba(0, 0, 0, 0.7);
+  padding: 30px 20px;
+  text-align: center;
+  width: 90%;
+  max-width: 500px;
+  border: 4px solid #fff;
+  image-rendering: pixelated;
+}
+
+/* HUD */
+#hud {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.hud-top {
+  display: flex;
+  gap: 5px;
+  align-items: flex-start;
+}
+
+.score-board {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.health-board {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
+
+.score-board span:first-child {
+  font-size: 10px;
+  margin-bottom: 5px;
+}
+
+#score {
+  font-size: 20px;
+  color: #ffff55;
+  text-shadow: 2px 2px #3e3e3e;
+}
+
+.diamond-board {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.diamond-board span:first-child {
+  font-size: 10px;
+  margin-bottom: 5px;
+}
+
+#diamond-count {
+  font-size: 20px;
+  color: #55ffff;
+  text-shadow: 2px 2px #3e3e3e;
+}
+
+/* UI Overlay */
+.overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.5);
+  transition: opacity 0.3s ease;
+}
+
+.mc-text {
+  font-size: 32px;
+  color: #ffff55;
+  text-shadow: 4px 4px #3e3e3e;
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+
+#game-subtitle {
+  font-size: 14px;
+  color: #aaa;
+  margin-bottom: 30px;
+}
+
+.controls-info {
+  text-align: left;
+  margin: 20px auto;
+  padding: 15px;
+  background: #c6c6c6;
+  border: 4px solid;
+  border-top-color: #555555;
+  border-left-color: #555555;
+  border-right-color: #ffffff;
+  border-bottom-color: #ffffff;
+  font-size: 10px;
+  color: #333;
+  max-width: 100%;
+  line-height: 2;
+}
+
+.controls-info p {
+  margin: 10px 0;
+  display: flex;
+  align-items: center;
+}
+
+.controls-info p span {
+  color: #fff;
+  background: #8b8b8b;
+  padding: 6px 10px;
+  border: 3px solid;
+  border-top-color: #ffffff;
+  border-left-color: #ffffff;
+  border-right-color: #3e3e3e;
+  border-bottom-color: #3e3e3e;
+  margin-right: 15px;
+}
+
+#final-score {
+  font-size: 16px;
+  color: #fff;
+  margin: 30px 0;
+}
+
+#final-score-val {
+  color: #ffff55;
+}
+
+.mc-button {
+  background-color: #c6c6c6;
+  color: #000;
+  font-family: "Press Start 2P", cursive;
+  font-size: 14px;
+  padding: 15px 20px;
+  border: 4px solid;
+  border-top-color: #ffffff;
+  border-left-color: #ffffff;
+  border-right-color: #555555;
+  border-bottom-color: #555555;
+  cursor: pointer;
+  text-transform: uppercase;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .mc-modal {
+    padding: 40px;
+  }
+  .mc-button {
+    font-size: 18px;
+    padding: 20px 40px;
+    width: auto;
+  }
+  .controls-info {
+    font-size: 12px;
+    line-height: 2.5;
+  }
+  #hud {
+    top: 30px;
+    left: 30px;
+  }
+  .hud-top {
+    gap: 20px;
+  }
+  .mc-panel {
+    padding: 15px 25px;
+  }
+  .health-board {
+    font-size: 20px;
+  }
+  .score-board span:first-child, .diamond-board span:first-child {
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+  #score, #diamond-count {
+    font-size: 28px;
+    text-shadow: 3px 3px #3e3e3e;
+  }
+}
+
+.mc-button:hover {
+  background-color: #a0a0a0;
+}
+
+.mc-button:active {
+  border-top-color: #555555;
+  border-left-color: #555555;
+  border-right-color: #ffffff;
+  border-bottom-color: #ffffff;
+}
+
+.hidden {
+  opacity: 0 !important;
+  pointer-events: none;
+}

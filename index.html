@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Blocky Runner</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="game-container"></div>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="score-board mc-panel">
+          <span>SCORE</span>
+          <span id="score">0</span>
+        </div>
+        <div class="health-board mc-panel">
+          <span id="hearts">❤️❤️❤️❤️❤️</span>
+        </div>
+        <div class="diamond-board mc-panel">
+          <span>💎</span>
+          <span id="diamond-count">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- UI Overlay (Start / Game Over) -->
+    <div id="ui-layer" class="overlay">
+      <div class="mc-modal">
+        <h1 id="game-title" class="mc-text">STEVE RUNNER</h1>
+        <p id="game-subtitle">Survive the Blocks</p>
+        <div class="controls-info">
+          <p><span>A / D</span> Move Left / Right</p>
+          <p><span>SPACE</span> Jump</p>
+          <p><span>S</span> Crouch</p>
+        </div>
+        <p id="final-score" class="hidden">
+          Final Score: <span id="final-score-val">0</span>
+        </p>
+        <div
+          id="biome-selector"
+          style="
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+          "
+        >
+          <button
+            id="btn-forest"
+            class="mc-button"
+            style="
+              padding: 10px;
+              font-size: 10px;
+              background-color: #55aa55;
+              border: 4px inset #ffffff;
+            "
+          >
+            FOREST
+          </button>
+          <button
+            id="btn-cave"
+            class="mc-button"
+            style="
+              padding: 10px;
+              font-size: 10px;
+              background-color: #777777;
+              border: 4px outset #ffffff;
+              color: white;
+            "
+          >
+            CAVE
+          </button>
+        </div>
+        <button id="start-btn" class="mc-button">START GAME</button>
+      </div>
+    </div>
+
+    <!-- Main Game Script -->
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

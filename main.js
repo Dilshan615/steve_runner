@@ -16,11 +16,19 @@ const finalScoreVal = document.getElementById("final-score-val");
 
 const btnForest = document.getElementById("btn-forest");
 const btnCave = document.getElementById("btn-cave");
+const reviveBtn = document.getElementById("revive-btn");
 
 // Global Game Variables
 let scene, camera, renderer, clock;
 let ambientLight, dirLight;
-let floorPlane, pathPlane, sceneryGroup;
+let floorPlane, pathPlane;
+let chunk1, chunk2;
+
+// Smooth Transition Targets
+let targetAmbientLight = 0.6;
+let targetDirLight = 0.8;
+let targetSkyColor = new THREE.Color(0x87ceeb);
+let targetFogColor = new THREE.Color(0x87ceeb);
 
 // Player Variables
 let playerGroup, fireGroup;
@@ -39,8 +47,8 @@ const basePlayerY = 0;
 // Game State
 let isGameRunning = false;
 let score = 0;
-let speed = 0.5;
-let baseSpeed = 0.5;
+let speed = 21;
+let baseSpeed = 21;
 let obstacleSpawnTimer = 0;
 
 // Zone Management
@@ -133,6 +141,7 @@ function init() {
   handleInput();
   window.addEventListener("resize", onWindowResize);
   startBtn.addEventListener("click", startGame);
+  reviveBtn.addEventListener("click", reviveGame);
 
   btnForest.addEventListener("click", () => {
     selectedBiome = "forest";
@@ -154,7 +163,11 @@ let dirtMat;
 function updateBiomeUI() {
   btnForest.style.borderStyle = selectedBiome === "forest" ? "inset" : "outset";
   btnCave.style.borderStyle = selectedBiome === "cave" ? "inset" : "outset";
-  generateBiome(selectedBiome);
+  if (chunk1 && chunk2) {
+    gameZone = selectedBiome;
+    generateBiome(chunk1, gameZone);
+    generateBiome(chunk2, gameZone);
+  }
 }
 
 function createTrack() {
@@ -185,23 +198,30 @@ function createTrack() {
   pathPlane.receiveShadow = true;
   scene.add(pathPlane);
 
-  // Scenery Group
-  sceneryGroup = new THREE.Group();
-  scene.add(sceneryGroup);
+  // Environment Chunks
+  chunk1 = new THREE.Group();
+  scene.add(chunk1);
+  chunk1.position.z = 0;
 
-  generateBiome(selectedBiome);
+  chunk2 = new THREE.Group();
+  scene.add(chunk2);
+  chunk2.position.z = -800;
+
+  // Initialize both chunks
+  gameZone = selectedBiome;
+  generateBiome(chunk1, gameZone);
+  generateBiome(chunk2, gameZone);
 }
 
-function generateBiome(biome) {
-  sceneryGroup.clear();
-  gameZone = biome;
+function generateBiome(chunk, biome) {
+  chunk.clear();
 
   if (biome === "forest") {
     pathPlane.material = dirtMat;
-    ambientLight.intensity = 0.6;
-    dirLight.intensity = 0.8;
-    scene.background = new THREE.Color(0x87ceeb); // Bright sky
-    scene.fog.color.setHex(0x87ceeb); // Bright fog
+    targetAmbientLight = 0.6;
+    targetDirLight = 0.8;
+    targetSkyColor.setHex(0x87ceeb); // Bright sky
+    targetFogColor.setHex(0x87ceeb); // Bright fog
 
     // Create blocky trees
     const trunkGeo = new THREE.BoxGeometry(1, 3, 1);
@@ -227,8 +247,8 @@ function generateBiome(biome) {
       tree.add(leaves);
       const side = Math.random() > 0.5 ? 1 : -1;
       tree.position.x = side * (10 + Math.random() * 40);
-      tree.position.z = -Math.random() * 450;
-      sceneryGroup.add(tree);
+      tree.position.z = -Math.random() * 800;
+      chunk.add(tree);
     }
 
     // Animals (sathu)
@@ -254,7 +274,7 @@ function generateBiome(biome) {
       animal.position.y = 0.5;
       animal.rotation.y = Math.random() * Math.PI * 2;
       animal.castShadow = true;
-      sceneryGroup.add(animal);
+      chunk.add(animal);
     }
 
     // Villages (vilej)
@@ -283,9 +303,9 @@ function generateBiome(biome) {
       house.add(roof);
       const side = Math.random() > 0.5 ? 1 : -1;
       house.position.x = side * (18 + Math.random() * 30);
-      house.position.z = -Math.random() * 450;
+      house.position.z = -Math.random() * 800;
       house.rotation.y = (Math.random() - 0.5) * 0.5;
-      sceneryGroup.add(house);
+      chunk.add(house);
     }
 
     // High Quality Mountains
@@ -354,7 +374,7 @@ function generateBiome(biome) {
       kandu.position.x =
         (Math.random() > 0.5 ? 1 : -1) * (120 + Math.random() * 100);
       kandu.position.z = -Math.random() * 800 - 100;
-      sceneryGroup.add(kandu);
+      chunk.add(kandu);
     }
 
     // Clouds
@@ -371,16 +391,16 @@ function generateBiome(biome) {
       cloud.position.y = 30 + Math.random() * 15;
       cloud.position.z = -Math.random() * 400 - 50;
       cloud.scale.set(1 + Math.random(), 1, 1 + Math.random());
-      sceneryGroup.add(cloud);
+      chunk.add(cloud);
     }
   } else {
     // True Cave Generation
     pathPlane.material = dirtMat;
-
-    ambientLight.intensity = 0.1;
-    dirLight.intensity = 0.1;
-    scene.background = new THREE.Color(0x020205); // Pitch black cave
-    scene.fog.color.setHex(0x020205); // Dark fog
+    
+    targetAmbientLight = 0.1;
+    targetDirLight = 0.1;
+    targetSkyColor.setHex(0x020205); // Pitch black cave
+    targetFogColor.setHex(0x020205); // Dark fog
 
     const wallMat = new THREE.MeshStandardMaterial({
       color: 0x222222,
@@ -388,20 +408,20 @@ function generateBiome(biome) {
     });
 
     // Solid Ceiling
-    const ceilBoxGeo = new THREE.BoxGeometry(100, 5, 1600);
+    const ceilBoxGeo = new THREE.BoxGeometry(100, 5, 800);
     const solidCeiling = new THREE.Mesh(ceilBoxGeo, wallMat);
-    solidCeiling.position.set(0, 40, -800);
-    sceneryGroup.add(solidCeiling);
+    solidCeiling.position.set(0, 40, -400);
+    chunk.add(solidCeiling);
 
     // Solid Floor outside path
-    const floorBoxGeo = new THREE.BoxGeometry(100, 5, 1600);
+    const floorBoxGeo = new THREE.BoxGeometry(100, 5, 800);
     const leftFloor = new THREE.Mesh(floorBoxGeo, wallMat);
-    leftFloor.position.set(-55, -2.5, -800);
-    sceneryGroup.add(leftFloor);
+    leftFloor.position.set(-55, -2.5, -400);
+    chunk.add(leftFloor);
 
     const rightFloor = new THREE.Mesh(floorBoxGeo, wallMat);
-    rightFloor.position.set(55, -2.5, -800);
-    sceneryGroup.add(rightFloor);
+    rightFloor.position.set(55, -2.5, -400);
+    chunk.add(rightFloor);
 
     // Wall Pillars
     const wallGeo = new THREE.BoxGeometry(10, 50, 10);
@@ -409,10 +429,10 @@ function generateBiome(biome) {
       const wall = new THREE.Mesh(wallGeo, wallMat);
       const side = Math.random() > 0.5 ? 1 : -1;
       wall.position.x = side * (10 + Math.random() * 15);
-      wall.position.z = -Math.random() * 1600;
+      wall.position.z = -Math.random() * 800;
       wall.position.y = 20;
       wall.rotation.y = Math.random() * Math.PI;
-      sceneryGroup.add(wall);
+      chunk.add(wall);
     }
 
     // Stalactites (hanging) & Stalagmites (ground)
@@ -421,18 +441,18 @@ function generateBiome(biome) {
       // Stalactite
       const stalactite = new THREE.Mesh(coneGeo, wallMat);
       stalactite.position.x = (Math.random() - 0.5) * 40;
-      stalactite.position.z = -Math.random() * 1600;
+      stalactite.position.z = -Math.random() * 800;
       stalactite.position.y = 35;
       stalactite.rotation.x = Math.PI;
-      sceneryGroup.add(stalactite);
+      chunk.add(stalactite);
 
       // Stalagmite
       const stalagmite = new THREE.Mesh(coneGeo, wallMat);
       const side = Math.random() > 0.5 ? 1 : -1;
       stalagmite.position.x = side * (10 + Math.random() * 20);
-      stalagmite.position.z = -Math.random() * 1600;
+      stalagmite.position.z = -Math.random() * 800;
       stalagmite.position.y = 5;
-      sceneryGroup.add(stalagmite);
+      chunk.add(stalagmite);
     }
 
     // Glowing Crystals
@@ -446,14 +466,14 @@ function generateBiome(biome) {
       const crystal = new THREE.Mesh(crystalGeo, crystalMat);
       const side = Math.random() > 0.5 ? 1 : -1;
       crystal.position.x = side * (8 + Math.random() * 5);
-      crystal.position.z = -Math.random() * 1600;
+      crystal.position.z = -Math.random() * 800;
       crystal.position.y = 2 + Math.random() * 3;
       crystal.rotation.x = Math.random() - 0.5;
       crystal.rotation.z = Math.random() - 0.5;
 
       const pLight = new THREE.PointLight(0x00ffff, 1, 30);
       crystal.add(pLight);
-      sceneryGroup.add(crystal);
+      chunk.add(crystal);
     }
   }
 }
@@ -858,6 +878,9 @@ function spawnObstacle() {
     if (type === "low") obs.position.set(obsX, 0.75, -150);
     else if (type === "lava" || type === "pit") obs.position.set(obsX, 0, -150);
     else obs.position.set(obsX, 0, -150);
+    
+    // Force matrix update so collision box doesn't stay at (0,0,0) for one frame
+    obs.updateMatrixWorld(true);
   }
 }
 
@@ -868,6 +891,9 @@ function spawnDiamond() {
     diam.position.set(lanes[laneIndex], 1, -150);
     diam.active = true;
     diam.visible = true;
+    
+    // Force matrix update
+    diam.updateMatrixWorld(true);
   }
 }
 
@@ -939,6 +965,12 @@ function checkCollisions() {
 
 // Update Loop
 function update() {
+  // Smooth Environment Interpolation (runs even on menu)
+  ambientLight.intensity = THREE.MathUtils.lerp(ambientLight.intensity, targetAmbientLight, 0.02);
+  dirLight.intensity = THREE.MathUtils.lerp(dirLight.intensity, targetDirLight, 0.02);
+  scene.background.lerp(targetSkyColor, 0.02);
+  scene.fog.color.lerp(targetFogColor, 0.02);
+
   if (!isGameRunning) return;
 
   const time = Date.now() * 0.001;
@@ -993,47 +1025,47 @@ function update() {
   // Lane shifting
   playerBody.position.x += (targetX - playerBody.position.x) * 0.15;
 
-  // Procedural Animation Logic
-  const runCycle = time * speed * 30;
+  // Procedural Animation Logic (only if using fallback humanoid)
+  if (leftArmPivot) {
+    const runCycle = time * speed * 0.5;
 
-  if (isJumping) {
-    leftArmPivot.rotation.x = Math.PI / 4;
-    rightArmPivot.rotation.x = Math.PI / 4;
-    leftLegPivot.rotation.x = -Math.PI / 6;
-    rightLegPivot.rotation.x = Math.PI / 6;
-  } else if (isSliding) {
-    playerGroup.position.y = basePlayerY - 1.5;
-    torso.rotation.x = Math.PI / 4;
-    head.position.z = 1.0;
-    head.position.y = 2.5;
+    if (isJumping) {
+      leftArmPivot.rotation.x = Math.PI / 4;
+      rightArmPivot.rotation.x = Math.PI / 4;
+      leftLegPivot.rotation.x = -Math.PI / 6;
+      rightLegPivot.rotation.x = Math.PI / 6;
+    } else if (isSliding) {
+      playerGroup.position.y = basePlayerY - 1.5;
+      torso.rotation.x = Math.PI / 4;
+      head.position.z = 1.0;
+      head.position.y = 2.5;
 
-    leftArmPivot.rotation.x = Math.PI / 2;
-    rightArmPivot.rotation.x = Math.PI / 2;
-    leftLegPivot.rotation.x = 0;
-    rightLegPivot.rotation.x = 0;
-  } else {
-    playerGroup.position.y = basePlayerY;
-    torso.rotation.x = 0;
-    head.position.z = 0;
-    head.position.y = 3.5;
+      leftArmPivot.rotation.x = Math.PI / 2;
+      rightArmPivot.rotation.x = Math.PI / 2;
+      leftLegPivot.rotation.x = 0;
+      rightLegPivot.rotation.x = 0;
+    } else {
+      playerGroup.position.y = basePlayerY;
+      torso.rotation.x = 0;
+      head.position.z = 0;
+      head.position.y = 3.5;
 
-    leftArmPivot.rotation.x = Math.sin(runCycle) * 1.0;
-    rightArmPivot.rotation.x = Math.sin(runCycle + Math.PI) * 1.0;
-    leftLegPivot.rotation.x = Math.sin(runCycle + Math.PI) * 1.0;
-    rightLegPivot.rotation.x = Math.sin(runCycle) * 1.0;
+      leftArmPivot.rotation.x = Math.sin(runCycle) * 1.0;
+      rightArmPivot.rotation.x = Math.sin(runCycle + Math.PI) * 1.0;
+      leftLegPivot.rotation.x = Math.sin(runCycle + Math.PI) * 1.0;
+      rightLegPivot.rotation.x = Math.sin(runCycle) * 1.0;
+    }
   }
 
-  // Move Environment
-  sceneryGroup.position.z += speed;
-  if (sceneryGroup.position.z > 200) {
-    sceneryGroup.position.z -= 400;
-  }
+  // Move Environment Chunks
+  chunk1.position.z += speed * delta;
+  chunk2.position.z += speed * delta;
 
   // Move Obstacles
   for (let i = 0; i < obstaclePool.length; i++) {
     const obs = obstaclePool[i];
     if (obs.active) {
-      obs.position.z += speed;
+      obs.position.z += speed * delta;
       if (obs.position.z > camera.position.z + 10) {
         obs.active = false;
         obs.visible = false;
@@ -1045,7 +1077,7 @@ function update() {
   for (let i = 0; i < diamondPool.length; i++) {
     const diam = diamondPool[i];
     if (diam.active) {
-      diam.position.z += speed;
+      diam.position.z += speed * delta;
       diam.rotation.y += 0.05;
       diam.position.y = 1 + Math.sin(time * 5 + i) * 0.2; // Hover effect
 
@@ -1057,25 +1089,25 @@ function update() {
   }
 
   // Spawn Obstacles (Increase obstacle amount)
-  obstacleSpawnTimer -= speed;
+  obstacleSpawnTimer -= (speed * delta);
   if (obstacleSpawnTimer <= 0) {
     spawnObstacle();
     obstacleSpawnTimer = 20 + Math.random() * 15; // Spawn closer together
   }
 
   // Spawn Diamonds (Reduce distance between diamonds)
-  diamondSpawnTimer -= speed;
+  diamondSpawnTimer -= (speed * delta);
   if (diamondSpawnTimer <= 0) {
     spawnDiamond();
     diamondSpawnTimer = 8 + Math.random() * 8; // Spawn much more frequently
   }
 
   // Score & Speed (Don't let speed increase too much)
-  score += speed * 0.1;
+  score += speed * delta * 0.1;
   scoreEl.innerText = Math.floor(score);
-  if (speed < 0.8) {
+  if (speed < 36) {
     // Max speed limit
-    speed *= 1.00002; // Increase speed much slower
+    speed += 0.1 * delta; // Increase speed slowly based on time
   }
 
   // Alternating Biome Logic (Every 200 Score)
@@ -1090,8 +1122,16 @@ function update() {
     targetBiome = selectedBiome === 'forest' ? 'cave' : 'forest';
   }
 
-  if (gameZone !== targetBiome) {
-    generateBiome(targetBiome);
+  if (chunk1.position.z >= 800) {
+    chunk1.position.z = chunk2.position.z - 800;
+    if (gameZone !== targetBiome) { gameZone = targetBiome; }
+    generateBiome(chunk1, gameZone);
+  }
+  
+  if (chunk2.position.z >= 800) {
+    chunk2.position.z = chunk1.position.z - 800;
+    if (gameZone !== targetBiome) { gameZone = targetBiome; }
+    generateBiome(chunk2, gameZone);
   }
 
   checkCollisions();
@@ -1148,6 +1188,7 @@ function startGame() {
   diamondSpawnTimer = 0;
 
   uiLayer.classList.add("hidden");
+  reviveBtn.classList.add("hidden");
   hud.classList.remove("hidden");
 }
 
@@ -1170,6 +1211,41 @@ function gameOver() {
   playerBody.velocity.set(0, 5, 10);
 
   startBtn.innerText = "RESPAWN";
+
+  if (diamondCount >= 100) {
+    reviveBtn.classList.remove("hidden");
+  } else {
+    reviveBtn.classList.add("hidden");
+  }
+}
+
+function reviveGame() {
+  diamondCount -= 100;
+  diamondCountEl.innerText = diamondCount;
+  
+  health = maxHealth;
+  updateHearts();
+  
+  isGameRunning = true;
+  uiLayer.classList.add("hidden");
+  reviveBtn.classList.add("hidden");
+  hud.classList.remove("hidden");
+
+  // Reset Physics Body
+  playerBody.position.set(targetX, 1.25, 0);
+  playerBody.velocity.set(0, 0, 0);
+  playerBody.angularVelocity.set(0, 0, 0);
+  playerBody.quaternion.set(0, 0, 0, 1);
+  playerBody.fixedRotation = true;
+
+  playerGroup.position.set(targetX, basePlayerY, 0);
+  playerGroup.rotation.set(0, 0, 0);
+  isJumping = false;
+  isSliding = false;
+
+  invincibleTimer = 120; // 2 seconds of invincibility
+  fireGroup.visible = true;
+  playerGroup.visible = true;
 }
 
 // Initialize application

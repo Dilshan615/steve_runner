@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Blocky Runner</title>
+    <title>Steve Runner</title>
     <link rel="stylesheet" href="style.css" />
     <link
       href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"
@@ -11,6 +11,15 @@
     />
   </head>
   <body>
+    <div id="debug-log" style="position: absolute; top: 0; left: 0; z-index: 9999; background: rgba(0,0,0,0.8); color: lime; font-family: monospace; padding: 10px; max-height: 300px; overflow-y: auto; font-size: 10px; pointer-events: none;"></div>
+    <script>
+      const debugLog = document.getElementById('debug-log');
+      const originalLog = console.log;
+      console.log = function(...args) {
+        originalLog(...args);
+        debugLog.innerHTML += args.map(a => typeof a === 'object' ? JSON.stringify(a) : a).join(' ') + '<br>';
+      };
+    </script>
     <div id="game-container"></div>
 
     <!-- HUD -->
@@ -36,47 +45,17 @@
         <h1 id="game-title" class="mc-text">STEVE RUNNER</h1>
         <p id="game-subtitle">Survive the Blocks</p>
         <div class="controls-info">
-          <p><span>A / D</span> Move Left / Right</p>
-          <p><span>SPACE</span> Jump</p>
-          <p><span>S</span> Crouch</p>
+          <p><span>A/D | Swipe L/R</span> Move</p>
+          <p><span>SPACE | Swipe Up</span> Jump</p>
+          <p><span>S | Swipe Down</span> Crouch</p>
         </div>
         <p id="final-score" class="hidden">
           Final Score: <span id="final-score-val">0</span>
         </p>
-        <div
-          id="biome-selector"
-          style="
-            margin-bottom: 20px;
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-          "
-        >
-          <button
-            id="btn-forest"
-            class="mc-button"
-            style="
-              padding: 10px;
-              font-size: 10px;
-              background-color: #55aa55;
-              border: 4px inset #ffffff;
-            "
-          >
-            FOREST
-          </button>
-          <button
-            id="btn-cave"
-            class="mc-button"
-            style="
-              padding: 10px;
-              font-size: 10px;
-              background-color: #777777;
-              border: 4px outset #ffffff;
-              color: white;
-            "
-          >
-            CAVE
-          </button>
+        <button id="revive-btn" class="mc-button hidden">REVIVE (100 💎)</button>
+        <div id="biome-selector">
+          <button id="btn-forest" class="mc-button biome-btn">FOREST</button>
+          <button id="btn-cave" class="mc-button biome-btn">CAVE</button>
         </div>
         <button id="start-btn" class="mc-button">START GAME</button>
       </div>

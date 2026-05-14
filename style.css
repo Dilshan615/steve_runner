@@ -242,3 +242,31 @@ body {
   opacity: 0 !important;
   pointer-events: none;
 }
+
+#biome-selector {
+  margin-bottom: 20px;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.biome-btn {
+  padding: 10px;
+  font-size: 10px;
+}
+
+#btn-forest {
+  background-color: #55aa55;
+  border: 4px inset #ffffff;
+}
+
+#btn-cave {
+  background-color: #777777;
+  border: 4px outset #ffffff;
+  color: white;
+}
+
+#revive-btn {
+  margin-bottom: 10px;
+  background-color: #55ffff;
+}
